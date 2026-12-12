@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة العيادة</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e7c72'/%3E%3Cpath d='M16 9v14M9 16h14' stroke='white' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- ===== تسجيل الدخول ===== -->
+  <div id="adminLogin" class="hidden">
+    <div class="container">
+      <div class="card login-card">
+        <div class="lock">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="10" width="16" height="10" rx="2" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+          </svg>
+        </div>
+        <h2>لوحة العيادة</h2>
+        <p>ادخل بكلمة السر عشان تشوف مواعيد اليوم وملفات المرضى.</p>
+        <form id="adminLoginForm">
+          <div class="field">
+            <label for="adminPassword">كلمة السر</label>
+            <input class="input" id="adminPassword" type="password" autocomplete="current-password" placeholder="••••••••" />
+          </div>
+          <p class="field-error hidden" id="adminLoginError"></p>
+          <button class="btn block lg" type="submit">دخول</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== اللوحة ===== -->
+  <div id="adminApp" class="admin-shell hidden">
+    <aside class="admin-side">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name" id="sideClinicName">العيادة</span>
+          <span class="brand-sub">لوحة الإدارة</span>
+        </div>
+      </div>
+      <button class="admin-nav-btn active" data-admin-view="day" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+        مواعيد اليوم
+      </button>
+      <button class="admin-nav-btn" data-admin-view="patients" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+        المرضى
+      </button>
+      <a class="admin-nav-btn" href="/" style="text-decoration: none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+        صفحة المرضى
+      </a>
+      <div class="side-footer">
+        <div id="sideDoctorName"></div>
+        <div style="margin-top: 8px">
+          <button class="btn ghost sm" id="adminLogout" type="button" style="color: #b9d2cd; padding: 6px 0">خروج</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <!-- ===== مواعيد اليوم ===== -->
+      <section id="view-day">
+        <div class="admin-top">
+          <h1>مواعيد اليوم</h1>
+          <div class="spacer"></div>
+          <div class="date-nav">
+            <button class="icon-btn" id="prevDay" type="button" title="اليوم السابق">›</button>
+            <span class="dn-label" id="dayLabel">-</span>
+            <button class="icon-btn" id="nextDay" type="button" title="اليوم التالي">‹</button>
+          </div>
+          <button class="btn outline sm" id="todayBtn" type="button">النهاردة</button>
+          <button class="btn sm" id="addBookingBtn" type="button">حجز جديد</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card brand">
+            <div class="st-label">مواعيد اليوم</div>
+            <div class="st-value" id="statTotal">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="st-label">لسه جايين</div>
+            <div class="st-value" id="statBooked">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="st-label">حضروا</div>
+            <div class="st-value" id="statCompleted" style="color: var(--green)">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="st-label">مواعيد فاضية</div>
+            <div class="st-value" id="statAvailable">0</div>
+          </div>
+        </div>
+
+        <div class="panel-head">
+          <h2>جدول اليوم</h2>
+          <span class="spacer"></span>
+          <span style="font-size: 0.82rem; color: var(--muted)" id="tableHint"></span>
+        </div>
+
+        <div id="dayTableWrap">
+          <div class="skeleton" style="height: 220px"></div>
+        </div>
+      </section>
+
+      <!-- ===== المرضى ===== -->
+      <section id="view-patients" class="hidden">
+        <div class="admin-top">
+          <h1>المرضى</h1>
+          <div class="spacer"></div>
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input class="input" id="patientSearch" type="search" placeholder="ابحث بالاسم أو رقم الموبايل" />
+          </div>
+        </div>
+        <div id="patientsList" class="patients-grid">
+          <div class="skeleton" style="height: 66px"></div>
+          <div class="skeleton" style="height: 66px"></div>
+          <div class="skeleton" style="height: 66px"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-wrap" id="toasts"></div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>

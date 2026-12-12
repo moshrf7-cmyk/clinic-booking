@@ -1,0 +1,19 @@
+{
+  "name": "clinic-booking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "نظام حجز عيادة - تطبيق ويب كامل بلغة JavaScript",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node tests/smoke.mjs",
+    "seed:demo": "node scripts/seed-demo.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

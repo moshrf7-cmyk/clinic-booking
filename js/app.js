@@ -1,4 +1,4 @@
-/* واجهة المريض: حجز ميعاد، عرض الحجوزات، إلغاء الحجز — كل البيانات مباشرة من Firestore */
+/* واجهة المريض: حجز ميعاد بس. الإلغاء بالتليفون مع العيادة — كل البيانات مباشرة من Firestore */
 
 import { clinic } from './lib/config.js';
 import { clinicNow, dayName, prettyDate, ARABIC_MONTHS } from './lib/time.js';
@@ -7,63 +7,21 @@ import { validateBooking, appointmentView, relativeDay, publicSettings, normaliz
 import {
   appointmentsForDate,
   appointmentsBetween,
-  appointmentsForPatient,
   bookedTimes,
   bookAppointment,
-  cancelAppointment,
-  getPatient,
   seedDemoIfEmpty,
   sweepNoShows
 } from './lib/db.js';
 
 const $ = (selector) => document.querySelector(selector);
 
-const SESSION_KEY = 'clinic_patient_session';
-const SESSION_HOURS = 12;
-
 const state = {
   settings: null,
   days: [],
   selectedDate: null,
   selectedTime: null,
-  patient: null,
-  appointments: [],
   lastAppointment: null
 };
-
-// ---------- الجلسة (بدل الكوكي اللي كان على السيرفر) ----------
-
-function saveSession(patient) {
-  const payload = { phone: patient.phone, expiresAt: Date.now() + SESSION_HOURS * 3600 * 1000 };
-  try {
-    localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
-  } catch (err) {
-    /* التخزين مقفول في المتصفح؟ مش مشكلة، الجلسة هتضيع بس */
-  }
-}
-
-function readSession() {
-  try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const data = JSON.parse(raw);
-    if (!data || !data.phone || data.expiresAt < Date.now()) {
-      localStorage.removeItem(SESSION_KEY);
-      return null;
-    }
-    return data;
-  } catch (err) {
-    return null;
-  }
-}
-
-function clearSession() {
-  try {
-    localStorage.removeItem(SESSION_KEY);
-  } catch (err) {
-    /* متجاهل */
-  }
-}
 
 // ---------- أدوات مساعدة ----------
 
@@ -99,14 +57,13 @@ function dayNumber(dateStr) {
 // ---------- التبديل بين الصفحات ----------
 
 function showView(name) {
-  ['book', 'my'].forEach((view) => {
+  ['book'].forEach((view) => {
     $('#view-' + view).classList.toggle('hidden', view !== name);
   });
   document.querySelectorAll('.nav-btn[data-view]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.view === name);
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (name === 'my') loadMyBookings();
 }
 
 document.querySelectorAll('.nav-btn[data-view]').forEach((btn) => {
@@ -328,13 +285,6 @@ function selectSlot(slot) {
   $('#sumTime').textContent = slot.label;
   $('#sumSlot').textContent = state.settings.slotMinutes + ' دقيقة';
 
-  if (state.patient) {
-    $('#patientName').value = state.patient.name;
-    $('#patientPhone').value = state.patient.phone;
-    $('#patientName').readOnly = true;
-    $('#patientPhone').readOnly = true;
-  }
-
   // نسيب نبضة الاختيار تبان لحظة قبل الانتقال (من غير تأخير لو الحركة مقللة)
   const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (calm) {
@@ -383,8 +333,6 @@ $('#bookingForm').addEventListener('submit', async (event) => {
       source: 'online'
     });
 
-    state.patient = result.patient;
-    saveSession(result.patient);
     showSuccess(appointmentView(result.appointment));
     await loadDays();
   } catch (err) {
@@ -421,7 +369,6 @@ $('#bookAnother').addEventListener('click', () => {
   loadDays().catch((err) => toast(err.message, 'err'));
 });
 
-$('#goMyBookings').addEventListener('click', () => showView('my'));
 $('#backToDays').addEventListener('click', () => {
   setStep(1);
   loadDays().catch((err) => toast(err.message, 'err'));
@@ -430,11 +377,6 @@ $('#backToSlots').addEventListener('click', () => {
   if (state.selectedDate) selectDay(state.selectedDate).catch((err) => toast(err.message, 'err'));
   else setStep(1);
 });
-$('#newBookingBtn').addEventListener('click', () => {
-  setStep(1);
-  showView('book');
-});
-
 // ---------- إضافة الميعاد للتقويم (.ics من غير سيرفر) ----------
 
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -586,159 +528,6 @@ $('#addToCalendar').addEventListener('click', () => {
   }
 });
 
-// ---------- تسجيل دخول المريض ----------
-
-async function loadMe() {
-  const session = readSession();
-  if (!session) {
-    state.patient = null;
-    state.appointments = [];
-    return false;
-  }
-
-  const patient = await getPatient(session.phone);
-  if (!patient) {
-    clearSession();
-    state.patient = null;
-    state.appointments = [];
-    return false;
-  }
-
-  const appointments = await appointmentsForPatient(patient.phone);
-  const now = clinicNow();
-  state.patient = { id: patient.id, name: patient.name, phone: patient.phone };
-  state.appointments = appointments
-    .map((a) => ({
-      ...appointmentView(a),
-      relative: relativeDay(a.date, now),
-      canCancel: a.status === 'booked'
-    }))
-    .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-  return true;
-}
-
-async function loadMyBookings() {
-  let loggedIn = false;
-  try {
-    loggedIn = await loadMe();
-  } catch (err) {
-    toast(err.message, 'err');
-  }
-  $('#myLogin').classList.toggle('hidden', loggedIn);
-  $('#myBookings').classList.toggle('hidden', !loggedIn);
-  if (!loggedIn) return;
-
-  $('#myTitle').textContent = 'حجوزات ' + state.patient.name;
-  $('#mySubtitle').textContent = 'رقم الموبايل: ' + state.patient.phone;
-  renderMyBookings();
-}
-
-function renderMyBookings() {
-  const list = $('#myList');
-  list.innerHTML = '';
-
-  const upcoming = state.appointments.filter((a) => a.status === 'booked');
-  const past = state.appointments.filter((a) => a.status !== 'booked');
-
-  if (!state.appointments.length) {
-    list.innerHTML = '<div class="card card-pad empty-state"><span class="emoji">🗓️</span>مفيش حجوزات لحد دلوقتي</div>';
-    return;
-  }
-
-  if (upcoming.length) {
-    list.insertAdjacentHTML('beforeend', '<h2 class="section-title" style="margin-top: 6px">الحجوزات الجاية</h2>');
-    upcoming.forEach((appointment) => list.appendChild(bookingCard(appointment, true)));
-  }
-
-  if (past.length) {
-    list.insertAdjacentHTML('beforeend', '<h2 class="section-title" style="margin-top: 14px">حجوزات قديمة</h2>');
-    past.forEach((appointment) => list.appendChild(bookingCard(appointment, false)));
-  }
-}
-
-function bookingCard(appointment, isUpcoming) {
-  const item = document.createElement('div');
-  item.className = 'booking-item';
-  item.innerHTML =
-    '<div class="booking-date">' +
-    '<span class="bd-day">' + dayName(appointment.date) + '</span>' +
-    '<span class="bd-num">' + dayNumber(appointment.date) + '</span>' +
-    '<span class="bd-time">' + appointment.timeLabel + '</span>' +
-    '</div>' +
-    '<div class="booking-body">' +
-    '<div class="bt">' + appointment.dateLabel + ' - ' + appointment.timeLabel + '</div>' +
-    '<div class="bs">رقم الحجز: ' + appointment.code + (appointment.patientNote ? ' • ' + appointment.patientNote : '') + '</div>' +
-    '</div>' +
-    '<div class="booking-actions">' +
-    '<span class="badge ' + appointment.status + '">' + STATUS_LABELS[appointment.status] + '</span>' +
-    (isUpcoming && appointment.canCancel
-      ? '<button class="btn danger sm" type="button">إلغاء الحجز</button>'
-      : '') +
-    '</div>';
-
-  const cancelBtn = item.querySelector('button');
-  if (cancelBtn) cancelBtn.addEventListener('click', () => confirmCancel(appointment));
-  return item;
-}
-
-function confirmCancel(appointment) {
-  const backdrop = document.createElement('div');
-  backdrop.className = 'modal-backdrop';
-  backdrop.innerHTML =
-    '<div class="modal">' +
-    '<h3>تلغي الحجز؟</h3>' +
-    '<p>حجزك يوم ' + appointment.dateLabel + ' الساعة ' + appointment.timeLabel + ' هيتلغي، والميعاد هيتفضى لحد تاني.</p>' +
-    '<div class="modal-actions">' +
-    '<button class="btn danger" id="yesCancel" type="button">أيوه، الغي الحجز</button>' +
-    '<button class="btn outline" id="noCancel" type="button">لا، سيبها</button>' +
-    '</div></div>';
-  document.body.appendChild(backdrop);
-
-  const close = () => backdrop.remove();
-  backdrop.querySelector('#noCancel').addEventListener('click', close);
-  backdrop.addEventListener('click', (event) => {
-    if (event.target === backdrop) close();
-  });
-
-  backdrop.querySelector('#yesCancel').addEventListener('click', async () => {
-    try {
-      await cancelAppointment(appointment.id, state.patient.phone);
-      toast('تم إلغاء الحجز', 'ok');
-      close();
-      await loadMyBookings();
-      await loadDays();
-    } catch (err) {
-      toast(err.message, 'err');
-    }
-  });
-}
-
-$('#loginForm').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const errorBox = $('#loginError');
-  errorBox.classList.add('hidden');
-  const phone = normalizePhone($('#loginPhone').value.trim());
-
-  try {
-    if (!/^01[0125]\d{8}$/.test(phone)) throw new Error('اكتب رقم موبايل صحيح');
-    const patient = await getPatient(phone);
-    if (!patient) throw new Error('مفيش حجز بالرقم ده. احجز ميعاد الأول.');
-    saveSession(patient);
-    await loadMyBookings();
-  } catch (err) {
-    errorBox.textContent = err.message;
-    errorBox.classList.remove('hidden');
-  }
-});
-
-$('#logoutBtn').addEventListener('click', async () => {
-  clearSession();
-  state.patient = null;
-  state.appointments = [];
-  await loadMyBookings();
-  toast('تم تسجيل الخروج');
-});
-
 // ---------- البداية ----------
 
 async function init() {
@@ -747,7 +536,6 @@ async function init() {
     await seedDemoIfEmpty();
     await sweepNoShows();
     await loadDays();
-    await loadMe();
   } catch (err) {
     toast(err.message || 'مش قادر أوصل بقاعدة البيانات، جرب تحدّث الصفحة', 'err');
   }

@@ -28,7 +28,6 @@
       </div>
       <nav class="header-nav">
         <button class="nav-btn active" data-view="book" type="button">احجز ميعاد</button>
-        <button class="nav-btn" data-view="my" type="button">حجوزاتي</button>
         <a class="nav-btn ghost" href="admin.html">دخول العيادة</a>
       </nav>
     </div>
@@ -167,7 +166,7 @@
                     <div class="summary-row"><span class="k">الدفع</span><span class="v" id="sumPay">في العيادة</span></div>
                     <button class="btn block lg" id="confirmBtn" type="submit" style="margin-top: 14px">تأكيد الحجز</button>
                     <div class="policy">
-                      <p>لو مش هتقدر تحضر، تقدر تلغي الحجز في أي وقت من صفحة «حجوزاتي».</p>
+                      <p>لو مش هتقدر تحضر، اتصل بالعيادة وهما هيلغوا الحجز.</p>
                       <p id="noShowPolicy">ولو الحجز فضل محجوز لحد الساعة 10:00 م يوم الميعاد، بيتسجل «لم يحضر» تلقائيًا.</p>
                     </div>
                   </aside>
@@ -184,7 +183,7 @@
                   </svg>
                 </div>
                 <h2>تم حجز الميعاد</h2>
-                <p>حجزك اتسجل باسمك، وتقدر تشوفه أو تلغيه من صفحة «حجوزاتي».</p>
+                <p>حجزك اتسجل باسمك. لو محتاج تلغيه، اتصل بالعيادة.</p>
                 <div class="booking-code" id="doneCode">------</div>
                 <div class="ticket">
                   <div class="ticket-row"><span class="k">الاسم</span><span class="v" id="doneName">-</span></div>
@@ -193,10 +192,11 @@
                   <div class="ticket-row"><span class="k">رقم الحجز</span><span class="v" id="doneCodeRow">-</span></div>
                 </div>
                 <div style="display: flex; gap: 8px; justify-content: center; margin-top: 16px; flex-wrap: wrap">
-                  <button class="btn soft" id="goMyBookings" type="button">حجوزاتي</button>
+                  <a class="btn soft" id="cancelByPhone" href="tel:01117007726">لإلغاء الحجز: اتصل بالعيادة</a>
                   <button class="btn outline" id="addToCalendar" type="button">أضف للتقويم</button>
                   <button class="btn outline" id="bookAnother" type="button">حجز ميعاد تاني</button>
                 </div>
+                <p class="cancel-note">الإلغاء بالتليفون على <a href="tel:01117007726">01117007726</a> أو <a href="tel:01038004112">01038004112</a></p>
               </div>
             </div>
           </div>
@@ -264,8 +264,8 @@
           <div class="reason">
             <span class="reason-num">3</span>
             <div>
-              <h3>إلغاء في أي وقت</h3>
-              <p>من «حجوزاتي» تقدر تلغي حجزك، والميعاد بيرجع لغيره فورًا.</p>
+              <h3>إلغاء بالتليفون</h3>
+              <p>لو مش هتقدر تحضر، اتصل بالعيادة وهما هيلغوا الحجز.</p>
             </div>
           </div>
           <div class="reason">
@@ -300,43 +300,6 @@
       </section>
     </section>
 
-    <!-- ===== حجوزاتي ===== -->
-    <section id="view-my" class="hidden">
-      <div id="myLogin">
-        <div class="login-card">
-          <div class="lock">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="4" y="10" width="16" height="10" rx="2" />
-              <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-            </svg>
-          </div>
-          <h2>ادخل برقم الموبايل</h2>
-          <p>اكتب نفس الرقم اللي حجزت بيه، وهتشوف كل حجوزاتك.</p>
-          <form id="loginForm">
-            <div class="field">
-              <label for="loginPhone">رقم الموبايل</label>
-              <input class="input" id="loginPhone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" maxlength="14" />
-            </div>
-            <p class="field-error hidden" id="loginError"></p>
-            <button class="btn block lg" type="submit">دخول</button>
-          </form>
-        </div>
-      </div>
-
-      <div id="myBookings" class="hidden">
-        <div class="page-head">
-          <div>
-            <h1 id="myTitle">حجوزاتي</h1>
-            <p id="mySubtitle"></p>
-          </div>
-          <div style="margin-inline-start: auto; display: flex; gap: 8px">
-            <button class="btn soft sm" id="newBookingBtn" type="button">حجز ميعاد جديد</button>
-            <button class="btn outline sm" id="logoutBtn" type="button">خروج</button>
-          </div>
-        </div>
-        <div id="myList" class="booking-list"></div>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer">
@@ -359,7 +322,7 @@
         </div>
         <div>
           <div class="footer-label">الحجز</div>
-          <p>الحجز أونلاين متاح على مدار اليوم، وتقدر تلغي حجزك من صفحة «حجوزاتي».</p>
+          <p>الحجز أونلاين متاح على مدار اليوم، والإلغاء بالتليفون.</p>
         </div>
         <div>
           <div class="footer-label">العيادة</div>

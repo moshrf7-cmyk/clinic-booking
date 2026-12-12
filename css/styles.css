@@ -2255,3 +2255,13 @@ main.container {
     scroll-behavior: auto !important;
   }
 }
+
+/* ملاحظة الإلغاء بالتليفون */
+.cancel-note {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  line-height: 1.9;
+  color: var(--muted);
+  text-align: center;
+}
+.cancel-note a { color: var(--navy); text-decoration: none; font-weight: 600; }

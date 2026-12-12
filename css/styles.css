@@ -395,3 +395,10 @@ main.container { flex: 1 0 auto; }
 @media (max-width: 620px) {
   .footer-admin-link { display: inline; text-decoration: underline; }
 }
+
+/* ===== بيانات العيادة في الفوتر ===== */
+.clinic-info { padding-bottom: 16px; margin-bottom: 14px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; line-height: 1.95; }
+.clinic-info p { margin: 0; }
+.clinic-info-name { color: var(--ink); font-weight: 700; }
+.clinic-info a { color: var(--brand); text-decoration: none; }
+.clinic-info a:hover { text-decoration: underline; }

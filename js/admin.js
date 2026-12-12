@@ -134,6 +134,8 @@ function tooManyAttempts() {
 function boot() {
   $('#sideClinicName').textContent = clinic.clinicName;
   $('#sideDoctorName').textContent = clinic.doctorName;
+  const specEl = $('#sideDoctorSpecialty');
+  if (specEl) specEl.textContent = clinic.specialty || '';
   if (sessionValid()) {
     showApp();
   } else {

@@ -138,6 +138,25 @@ function loadSettings() {
   $('#chipHours').textContent = 'من ' + settings.workStartLabel + ' لـ ' + settings.workEndLabel;
   $('#chipSlot').textContent = 'الكشف ' + settings.slotMinutes + ' دقيقة';
   $('#daysHint').textContent = 'العيادة بتفتح كل يوم ما عدا الخميس والجمعة';
+
+  const setText = (sel, value) => {
+    const el = $(sel);
+    if (el) el.textContent = value || '';
+  };
+  setText('#clinicSpecialty', clinic.specialty);
+  setText('#clinicCredentials', clinic.credentials);
+  setText('#clinicAddress', clinic.address);
+  const phonesEl = $('#clinicPhones');
+  if (phonesEl && clinic.phones && clinic.phones.length) {
+    phonesEl.innerHTML = '';
+    clinic.phones.forEach((num, i) => {
+      if (i) phonesEl.appendChild(document.createTextNode(' — '));
+      const a = document.createElement('a');
+      a.href = 'tel:' + num;
+      a.textContent = num;
+      phonesEl.appendChild(a);
+    });
+  }
 }
 
 async function loadDays() {

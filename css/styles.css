@@ -128,6 +128,11 @@ main.container { flex: 1 0 auto; }
 .day-chip.selected { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 6px 16px rgba(14, 124, 114, 0.25); }
 .day-chip.selected .d-name, .day-chip.selected .d-count { color: rgba(255, 255, 255, 0.85); }
 .day-chip:disabled { opacity: 0.45; cursor: not-allowed; }
+/* على الشاشات الكبيرة: كل الأيام في صف واحد جوه الكارت، من غير سكرول */
+@media (min-width: 1060px) {
+  .days-strip { overflow-x: visible; gap: 8px; padding: 4px 2px 4px; }
+  .day-chip { flex: 1 1 0; min-width: 0; padding: 10px 8px; }
+}
 
 .slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-top: 6px; }
 .slot-btn {
@@ -270,9 +275,10 @@ main.container { flex: 1 0 auto; }
 
 /* ===== لوحة الإدارة ===== */
 .admin-shell { display: flex; min-height: 100vh; }
-.admin-side { width: 250px; flex: none; background: #0b2b27; color: #d8e8e4; padding: 22px 16px; display: flex; flex-direction: column; gap: 6px; }
+.admin-side { width: 268px; flex: none; background: #0b2b27; color: #d8e8e4; padding: 22px 16px; display: flex; flex-direction: column; gap: 6px; }
 .admin-side .brand { color: #fff; margin-bottom: 18px; }
 .admin-side .brand-sub { color: #8fb3ac; }
+.admin-side .brand-name { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; }
 .admin-nav-btn {
   display: flex; align-items: center; gap: 10px; background: transparent; border: none;
   color: #b9d2cd; padding: 11px 14px; border-radius: 10px; text-align: right;

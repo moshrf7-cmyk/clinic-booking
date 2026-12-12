@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>حجز ميعاد في العيادة</title>
   <meta name="description" content="احجز ميعادك في العيادة أونلاين في أقل من دقيقة" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e7c72'/%3E%3Cpath d='M16 9v14M9 16h14' stroke='white' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#0e2a44" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e2a44'/%3E%3Cpath d='M16 9v14M9 16h14' stroke='white' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -21,7 +22,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <span class="brand-name" id="brandName">العيادة</span>
+          <span class="brand-name" id="brandName">عيادة د. عبد الهادى صابر</span>
           <span class="brand-sub">حجز المواعيد أونلاين</span>
         </div>
       </div>
@@ -37,121 +38,189 @@
     <!-- ===== حجز ميعاد ===== -->
     <section id="view-book">
       <div class="hero">
-        <h1 id="heroTitle">احجز ميعادك في ثانية</h1>
-        <p id="heroText">اختار اليوم والميعاد اللي يناسبك، وهتلاقي حجزك محفوظ باسمك ورقم موبايلك.</p>
-        <div class="hero-chips">
-          <span class="hero-chip" id="chipHours">مواعيد العمل</span>
-          <span class="hero-chip" id="chipSlot">مدة الكشف</span>
-          <span class="hero-chip" id="chipFee">الكشف 200 جنيه</span>
-          <span class="hero-chip" id="chipPay">الدفع في العيادة</span>
-        </div>
-      </div>
+        <div class="hero-intro">
+          <div class="hero-eyebrow" id="heroEyebrow">عيادة باطنة وجهاز هضمي وكبد · منفلوط</div>
+          <h1 id="heroTitle">د. عبد الهادى صابر سبيلة</h1>
+          <p class="hero-specialty" id="heroText">أخصائي الباطنة والجهاز الهضمي والكبد والحميات</p>
+          <p class="hero-credentials" id="heroCredentials"></p>
 
-      <div class="card booking-card">
-        <div class="steps">
-          <span class="step-pill active" id="pill1"><span class="num">1</span> اختار اليوم</span>
-          <span class="step-pill" id="pill2"><span class="num">2</span> اختار الميعاد</span>
-          <span class="step-pill" id="pill3"><span class="num">3</span> بياناتك</span>
-        </div>
-
-        <!-- خطوة 1 -->
-        <div id="step-days">
-          <div class="step-head">
-            <div class="step-head-text">
-              <h2 class="section-title">اليوم اللي يناسبك</h2>
-              <p class="section-hint" id="daysHint">العيادة بتفتح كل يوم ما عدا الخميس والجمعة</p>
-            </div>
-            <button class="btn soft sm" id="nearestBtn" type="button">أقرب ميعاد متاح</button>
-          </div>
-          <p class="inline-note hidden" id="nearestNote"></p>
-          <div class="days-strip" id="daysStrip">
-            <div class="skeleton" style="height: 76px; min-width: 92px"></div>
-            <div class="skeleton" style="height: 76px; min-width: 92px"></div>
-            <div class="skeleton" style="height: 76px; min-width: 92px"></div>
-            <div class="skeleton" style="height: 76px; min-width: 92px"></div>
-          </div>
-        </div>
-
-        <!-- خطوة 2 -->
-        <div id="step-slots" class="hidden">
-          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px">
-            <h2 class="section-title" style="margin: 0">اختار الميعاد</h2>
-            <button class="btn ghost sm" id="backToDays" type="button">تغيير اليوم</button>
-          </div>
-          <p class="section-hint" id="slotsHint"></p>
-          <div class="slots-grid" id="slotsGrid"></div>
-        </div>
-
-        <!-- خطوة 3 -->
-        <div id="step-form" class="hidden">
-          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px">
-            <h2 class="section-title" style="margin: 0">بياناتك</h2>
-            <button class="btn ghost sm" id="backToSlots" type="button">تغيير الميعاد</button>
-          </div>
-          <p class="section-hint">اكتب اسمك ورقم موبايلك عشان الحجز يتسجل باسمك.</p>
-          <form id="bookingForm" novalidate>
-            <div class="form-grid">
-              <div>
-                <div class="field">
-                  <label for="patientName">اسم المريض</label>
-                  <input class="input" id="patientName" name="name" type="text" placeholder="الاسم بالكامل" autocomplete="name" />
-                </div>
-                <div class="field">
-                  <label for="patientPhone">رقم الموبايل <span class="hint">(هتدخل بيه على حجوزاتك)</span></label>
-                  <input class="input" id="patientPhone" name="phone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" autocomplete="tel" maxlength="14" />
-                </div>
-                <div class="field">
-                  <label for="patientNote">ملاحظة للدكتور <span class="hint">(اختياري)</span></label>
-                  <textarea class="textarea" id="patientNote" name="note" placeholder="مثلًا: متابعة، أو شكوى معينة"></textarea>
-                </div>
-                <p class="field-error hidden" id="formError"></p>
-              </div>
-              <aside class="summary">
-                <h3>ملخص الحجز</h3>
-                <div class="summary-row"><span class="k">اليوم</span><span class="v" id="sumDate">-</span></div>
-                <div class="summary-row"><span class="k">الميعاد</span><span class="v" id="sumTime">-</span></div>
-                <div class="summary-row"><span class="k">مدة الكشف</span><span class="v" id="sumSlot">-</span></div>
-                <div class="summary-row"><span class="k">قيمة الكشف</span><span class="v" id="sumFee">-</span></div>
-                <div class="summary-row"><span class="k">الدفع</span><span class="v">في العيادة</span></div>
-                <button class="btn block lg" id="confirmBtn" type="submit" style="margin-top: 16px">تأكيد الحجز</button>
-                <div class="policy">
-                  <p>لو مش هتقدر تحضر، تقدر تلغي الحجز في أي وقت من صفحة «حجوزاتي».</p>
-                  <p id="noShowPolicy">ولو الحجز فضل محجوز لحد الساعة 10:00 م يوم الميعاد، بيتسجل «لم يحضر» تلقائيًا.</p>
-                </div>
-              </aside>
-            </div>
-          </form>
-        </div>
-
-        <!-- تم الحجز -->
-        <div id="step-done" class="hidden">
-          <div class="success-box">
-            <div class="success-icon">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 6 9 17l-5-5" />
+          <ul class="hero-facts">
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
               </svg>
+              <span>
+                <strong id="factHours">مواعيد العمل</strong>
+                <span>الخميس والجمعة إجازة</span>
+              </span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z" /><circle cx="12" cy="10" r="2.6" />
+              </svg>
+              <span>
+                <strong>العيادة في منفلوط</strong>
+                <span id="factAddress"></span>
+              </span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="M5 4h3.6l1.8 4.2-2.3 1.6a11 11 0 0 0 5.1 5.1l1.6-2.3L19 14.4V18a1.6 1.6 0 0 1-1.7 1.6A15 15 0 0 1 3.4 5.7 1.6 1.6 0 0 1 5 4Z" />
+              </svg>
+              <span>
+                <strong id="factPhone">-</strong>
+                <span>للاستفسار والحجز بالتليفون</span>
+              </span>
+            </li>
+          </ul>
+
+          <p class="hero-note">الحجز أونلاين بياخد أقل من دقيقة، وبيتقفل على اسمك.</p>
+        </div>
+
+        <div class="hero-panel">
+          <div class="availability">
+            <span class="availability-dot" aria-hidden="true"></span>
+            المواعيد بتتفتح أونلاين على مدار اليوم
+          </div>
+
+          <div class="card booking-card">
+            <div class="booking-head">
+              <div>
+                <div class="hero-eyebrow">حجز ميعاد</div>
+                <h2 class="booking-title">اختار ميعادك في ٣ خطوات</h2>
+                <p class="booking-meta" id="cardMeta"></p>
+              </div>
+              <div class="booking-fee">
+                <span class="booking-fee-value" id="feeValue">200 جنيه</span>
+                <span class="booking-fee-unit" id="feeNote">الدفع في العيادة</span>
+              </div>
             </div>
-            <h2>تم حجز الميعاد</h2>
-            <p>حجزك اتسجل باسمك، وتقدر تشوفه أو تلغيه من صفحة «حجوزاتي».</p>
-            <div class="booking-code" id="doneCode">------</div>
-            <div class="ticket">
-              <div class="ticket-row"><span class="k">الاسم</span><span class="v" id="doneName">-</span></div>
-              <div class="ticket-row"><span class="k">اليوم</span><span class="v" id="doneDate">-</span></div>
-              <div class="ticket-row"><span class="k">الميعاد</span><span class="v" id="doneTime">-</span></div>
-              <div class="ticket-row"><span class="k">رقم الحجز</span><span class="v" id="doneCodeRow">-</span></div>
+
+            <div class="steps">
+              <span class="step-pill active" id="pill1"><span class="num">1</span><span>اختار اليوم</span></span>
+              <span class="step-pill" id="pill2"><span class="num">2</span><span>اختار الميعاد</span></span>
+              <span class="step-pill" id="pill3"><span class="num">3</span><span>بياناتك</span></span>
             </div>
-            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap">
-              <button class="btn soft" id="goMyBookings" type="button">حجوزاتي</button>
-              <button class="btn outline" id="addToCalendar" type="button">أضف للتقويم</button>
-              <button class="btn outline" id="bookAnother" type="button">حجز ميعاد تاني</button>
+
+            <!-- خطوة 1 -->
+            <div id="step-days">
+              <div class="step-head">
+                <div class="step-head-text">
+                  <h2 class="section-title">اليوم اللي يناسبك</h2>
+                  <p class="section-hint" id="daysHint">العيادة بتفتح كل يوم ما عدا الخميس والجمعة</p>
+                </div>
+                <button class="btn soft sm" id="nearestBtn" type="button">أقرب ميعاد متاح</button>
+              </div>
+              <p class="inline-note hidden" id="nearestNote"></p>
+              <div class="days-strip" id="daysStrip">
+                <div class="skeleton" style="height: 74px; min-width: 82px; flex: 1 1 82px"></div>
+                <div class="skeleton" style="height: 74px; min-width: 82px; flex: 1 1 82px"></div>
+                <div class="skeleton" style="height: 74px; min-width: 82px; flex: 1 1 82px"></div>
+                <div class="skeleton" style="height: 74px; min-width: 82px; flex: 1 1 82px"></div>
+              </div>
+            </div>
+
+            <!-- خطوة 2 -->
+            <div id="step-slots" class="hidden">
+              <div class="step-head">
+                <div class="step-head-text">
+                  <h2 class="section-title">اختار الميعاد</h2>
+                  <p class="section-hint" id="slotsHint"></p>
+                </div>
+                <button class="btn ghost sm" id="backToDays" type="button">تغيير اليوم</button>
+              </div>
+              <div class="slots-grid" id="slotsGrid"></div>
+            </div>
+
+            <!-- خطوة 3 -->
+            <div id="step-form" class="hidden">
+              <div class="step-head">
+                <div class="step-head-text">
+                  <h2 class="section-title">بياناتك</h2>
+                  <p class="section-hint">اكتب اسمك ورقم موبايلك عشان الحجز يتسجل باسمك.</p>
+                </div>
+                <button class="btn ghost sm" id="backToSlots" type="button">تغيير الميعاد</button>
+              </div>
+              <form id="bookingForm" novalidate>
+                <div class="form-grid">
+                  <div>
+                    <div class="field">
+                      <label for="patientName">اسم المريض</label>
+                      <input class="input" id="patientName" name="name" type="text" placeholder="الاسم بالكامل" autocomplete="name" />
+                    </div>
+                    <div class="field">
+                      <label for="patientPhone">رقم الموبايل <span class="hint">(هتدخل بيه على حجوزاتك)</span></label>
+                      <input class="input" id="patientPhone" name="phone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" autocomplete="tel" maxlength="14" />
+                    </div>
+                    <div class="field">
+                      <label for="patientNote">ملاحظة للدكتور <span class="hint">(اختياري)</span></label>
+                      <textarea class="textarea" id="patientNote" name="note" placeholder="مثلًا: متابعة، أو شكوى معينة"></textarea>
+                    </div>
+                    <p class="field-error hidden" id="formError"></p>
+                  </div>
+                  <aside class="summary">
+                    <h3>ملخص الحجز</h3>
+                    <div class="summary-row"><span class="k">اليوم</span><span class="v" id="sumDate">-</span></div>
+                    <div class="summary-row"><span class="k">الميعاد</span><span class="v" id="sumTime">-</span></div>
+                    <div class="summary-row"><span class="k">مدة الكشف</span><span class="v" id="sumSlot">-</span></div>
+                    <div class="summary-row"><span class="k">قيمة الكشف</span><span class="v" id="sumFee">-</span></div>
+                    <div class="summary-row"><span class="k">الدفع</span><span class="v" id="sumPay">في العيادة</span></div>
+                    <button class="btn block lg" id="confirmBtn" type="submit" style="margin-top: 14px">تأكيد الحجز</button>
+                    <div class="policy">
+                      <p>لو مش هتقدر تحضر، تقدر تلغي الحجز في أي وقت من صفحة «حجوزاتي».</p>
+                      <p id="noShowPolicy">ولو الحجز فضل محجوز لحد الساعة 10:00 م يوم الميعاد، بيتسجل «لم يحضر» تلقائيًا.</p>
+                    </div>
+                  </aside>
+                </div>
+              </form>
+            </div>
+
+            <!-- تم الحجز -->
+            <div id="step-done" class="hidden">
+              <div class="success-box">
+                <div class="success-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                </div>
+                <h2>تم حجز الميعاد</h2>
+                <p>حجزك اتسجل باسمك، وتقدر تشوفه أو تلغيه من صفحة «حجوزاتي».</p>
+                <div class="booking-code" id="doneCode">------</div>
+                <div class="ticket">
+                  <div class="ticket-row"><span class="k">الاسم</span><span class="v" id="doneName">-</span></div>
+                  <div class="ticket-row"><span class="k">اليوم</span><span class="v" id="doneDate">-</span></div>
+                  <div class="ticket-row"><span class="k">الميعاد</span><span class="v" id="doneTime">-</span></div>
+                  <div class="ticket-row"><span class="k">رقم الحجز</span><span class="v" id="doneCodeRow">-</span></div>
+                </div>
+                <div style="display: flex; gap: 8px; justify-content: center; margin-top: 16px; flex-wrap: wrap">
+                  <button class="btn soft" id="goMyBookings" type="button">حجوزاتي</button>
+                  <button class="btn outline" id="addToCalendar" type="button">أضف للتقويم</button>
+                  <button class="btn outline" id="bookAnother" type="button">حجز ميعاد تاني</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <section class="card card-pad conditions" id="conditions">
-        <h2 class="section-title">الحالات والأعراض اللي العيادة بتتعامل معاها</h2>
-        <p class="section-hint">لو عندك واحد من الأعراض دي، يبقى العيادة متخصصة في حالتك.</p>
+      <section class="section">
+        <div class="section-head">
+          <h2>عن الدكتور</h2>
+        </div>
+        <div class="about">
+          <p id="aboutDoctor">د. عبد الهادى صابر سبيلة، أخصائي الباطنة والجهاز الهضمي والكبد والحميات.</p>
+          <p>
+            العيادة بتستقبل حالات الجهاز الهضمي والكبد، ومناظير الجهاز الهضمي العلوي والسفلي، وحالات الباطنة العامة،
+            من ٣ العصر لحد ١١ بالليل، والخميس والجمعة إجازة.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="conditions">
+        <div class="section-head">
+          <h2>الحالات والأعراض اللي العيادة بتتعامل معاها</h2>
+          <p>لو عندك واحد من الأعراض دي، يبقى العيادة متخصصة في حالتك.</p>
+        </div>
         <div class="cond-grid">
           <div class="cond-group">
             <h3>معدة وأمعاء</h3>
@@ -172,14 +241,71 @@
         </div>
         <p class="cond-foot">مش متأكد إن حالتك ليها علاقة؟ اتصل بالعيادة قبل ما تحجز.</p>
       </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>ليه تحجز أونلاين</h2>
+        </div>
+        <div class="reasons">
+          <div class="reason">
+            <span class="reason-num">1</span>
+            <div>
+              <h3>ميعاد محجوز باسمك</h3>
+              <p>بمجرد ما تأكد، الميعاد بيتقفل على اسمك وبيطلعلك رقم حجز تقوله في التليفون.</p>
+            </div>
+          </div>
+          <div class="reason">
+            <span class="reason-num">2</span>
+            <div>
+              <h3>وقت كشف كامل</h3>
+              <p>المواعيد محسوبة على مدة الكشف الفعلية، مش حجز كل ١٠ دقايق.</p>
+            </div>
+          </div>
+          <div class="reason">
+            <span class="reason-num">3</span>
+            <div>
+              <h3>إلغاء في أي وقت</h3>
+              <p>من «حجوزاتي» تقدر تلغي حجزك، والميعاد بيرجع لغيره فورًا.</p>
+            </div>
+          </div>
+          <div class="reason">
+            <span class="reason-num">4</span>
+            <div>
+              <h3>مفيش ميعاد مكرر</h3>
+              <p>الميعاد الواحد بيتحجز لشخص واحد بس، والنظام بيرفض أي حجز تاني عليه.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="contact-card">
+          <div class="contact-brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12h4l2-5 3 10 2.5-7 1.5 4h5" />
+              </svg>
+            </span>
+            <div>
+              <div class="contact-name" id="footerName">عيادة د. عبد الهادى صابر</div>
+              <div class="contact-spec" id="clinicSpecialty"></div>
+            </div>
+          </div>
+          <div class="contact-rows">
+            <div class="contact-row"><span class="k">المؤهلات</span><span class="v" id="clinicCredentials"></span></div>
+            <div class="contact-row"><span class="k">العنوان</span><span class="v" id="clinicAddress"></span></div>
+            <div class="contact-row"><span class="k">التليفون</span><span class="v" id="clinicPhones"></span></div>
+          </div>
+        </div>
+      </section>
     </section>
 
     <!-- ===== حجوزاتي ===== -->
     <section id="view-my" class="hidden">
       <div id="myLogin">
-        <div class="card login-card">
+        <div class="login-card">
           <div class="lock">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="4" y="10" width="16" height="10" rx="2" />
               <path d="M8 10V7a4 4 0 0 1 8 0v3" />
             </svg>
@@ -198,7 +324,7 @@
       </div>
 
       <div id="myBookings" class="hidden">
-        <div class="page-head" style="display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap">
+        <div class="page-head">
           <div>
             <h1 id="myTitle">حجوزاتي</h1>
             <p id="mySubtitle"></p>
@@ -214,18 +340,36 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container clinic-info">
-      <p class="clinic-info-name" id="clinicSpecialty"></p>
-      <p class="clinic-info-line" id="clinicCredentials"></p>
-      <p class="clinic-info-line" id="clinicAddress"></p>
-      <p class="clinic-info-line" id="clinicPhones"></p>
-    </div>
     <div class="container footer-inner">
-      <span id="footerName">العيادة</span>
-      <span style="display: flex; gap: 14px; align-items: center">
+      <div class="footer-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name" id="footerBrandName">عيادة د. عبد الهادى صابر</div>
+          <div class="brand-sub">حجز المواعيد أونلاين</div>
+        </div>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <div class="footer-label">المواعيد</div>
+          <p>يوميًا من ٣ العصر لـ ١١ بالليل، والخميس والجمعة إجازة.</p>
+        </div>
+        <div>
+          <div class="footer-label">الحجز</div>
+          <p>الحجز أونلاين متاح على مدار اليوم، وتقدر تلغي حجزك من صفحة «حجوزاتي».</p>
+        </div>
+        <div>
+          <div class="footer-label">العيادة</div>
+          <p id="footerAddress">منفلوط، شارع الصياد</p>
+        </div>
+      </div>
+      <div class="footer-fine">
         <span>الحجز أونلاين متاح على مدار اليوم</span>
         <a href="admin.html" class="footer-admin-link">دخول العيادة</a>
-      </span>
+      </div>
     </div>
   </footer>
 

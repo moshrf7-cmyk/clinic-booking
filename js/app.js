@@ -131,24 +131,41 @@ function setStep(step) {
 function loadSettings() {
   const settings = publicSettings(clinic, clinicNow());
   state.settings = settings;
-  document.title = 'حجز ميعاد - ' + settings.clinicName;
-  $('#brandName').textContent = settings.clinicName;
-  $('#footerName').textContent = settings.clinicName;
-  $('#heroTitle').textContent = 'احجز ميعادك في ' + settings.clinicName;
-  $('#heroText').textContent = 'اختار اليوم والميعاد اللي يناسبك، وحجزك هيتسجل باسمك في ثواني.';
-  $('#chipHours').textContent = 'من ' + settings.workStartLabel + ' لـ ' + settings.workEndLabel;
-  $('#chipSlot').textContent = 'الكشف ' + settings.slotMinutes + ' دقيقة';
-  $('#daysHint').textContent = 'العيادة بتفتح كل يوم ما عدا الخميس والجمعة';
-
   const setText = (sel, value) => {
     const el = $(sel);
     if (el) el.textContent = value || '';
   };
 
+  document.title = 'حجز ميعاد - ' + settings.clinicName;
+  setText('#brandName', settings.clinicName);
+  setText('#footerName', settings.clinicName);
+  setText('#footerBrandName', settings.clinicName);
+  setText('#footerAddress', clinic.address);
+
+  // الهيرو: اسم الدكتور الكامل، التخصص، والمؤهلات
+  setText('#heroTitle', settings.doctorName);
+  setText('#heroText', clinic.specialty);
+  setText('#heroCredentials', clinic.credentials);
+  setText('#aboutDoctor', settings.doctorName + '، ' + clinic.specialty + '. ' + clinic.credentials + '.');
+  setText('#factHours', 'من ' + settings.workStartLabel + ' لـ ' + settings.workEndLabel);
+  setText('#factAddress', clinic.address);
+  setText('#factPhone', clinic.phones && clinic.phones.length ? clinic.phones[0] : '');
+
+  setText('#chipHours', 'من ' + settings.workStartLabel + ' لـ ' + settings.workEndLabel);
+  setText('#chipSlot', 'الكشف ' + settings.slotMinutes + ' دقيقة');
+  setText(
+    '#cardMeta',
+    'الكشف ' + settings.slotMinutes + ' دقيقة · من ' + settings.workStartLabel + ' لـ ' + settings.workEndLabel
+  );
+  $('#daysHint').textContent = 'العيادة بتفتح كل يوم ما عدا الخميس والجمعة';
+
   // قيمة الكشف والدفع وسياسة الإلغاء
+  setText('#feeValue', clinic.consultationFee + ' ' + clinic.currencyLabel);
+  setText('#feeNote', clinic.paymentNote);
   setText('#chipFee', 'الكشف ' + clinic.consultationFee + ' ' + clinic.currencyLabel);
   setText('#chipPay', clinic.paymentNote);
   setText('#sumFee', clinic.consultationFee + ' ' + clinic.currencyLabel);
+  setText('#sumPay', clinic.paymentNote);
   setText(
     '#noShowPolicy',
     'ولو الحجز فضل محجوز لحد الساعة ' + settings.noShowCutoffLabel + ' يوم الميعاد، بيتسجل «لم يحضر» تلقائيًا.'

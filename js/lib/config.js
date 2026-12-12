@@ -17,6 +17,11 @@ export const clinic = {
   // مدة الكشف بالدقايق
   slotMinutes: 25,
 
+  // قيمة الكشف والدفع: بتتظهر للمريض من أول شاشة
+  consultationFee: 200,
+  currencyLabel: 'جنيه',
+  paymentNote: 'الدفع في العيادة',
+
   // أيام الإجازة: 4 = الخميس، 5 = الجمعة (0 = الأحد ... 6 = السبت)
   closedWeekdays: [4, 5],
 

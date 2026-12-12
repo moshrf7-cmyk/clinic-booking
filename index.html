@@ -42,7 +42,8 @@
         <div class="hero-chips">
           <span class="hero-chip" id="chipHours">مواعيد العمل</span>
           <span class="hero-chip" id="chipSlot">مدة الكشف</span>
-          <span class="hero-chip">الدفع في العيادة</span>
+          <span class="hero-chip" id="chipFee">الكشف 200 جنيه</span>
+          <span class="hero-chip" id="chipPay">الدفع في العيادة</span>
         </div>
       </div>
 
@@ -55,8 +56,14 @@
 
         <!-- خطوة 1 -->
         <div id="step-days">
-          <h2 class="section-title">اليوم اللي يناسبك</h2>
-          <p class="section-hint" id="daysHint">العيادة بتفتح كل يوم ما عدا الخميس والجمعة</p>
+          <div class="step-head">
+            <div class="step-head-text">
+              <h2 class="section-title">اليوم اللي يناسبك</h2>
+              <p class="section-hint" id="daysHint">العيادة بتفتح كل يوم ما عدا الخميس والجمعة</p>
+            </div>
+            <button class="btn soft sm" id="nearestBtn" type="button">أقرب ميعاد متاح</button>
+          </div>
+          <p class="inline-note hidden" id="nearestNote"></p>
           <div class="days-strip" id="daysStrip">
             <div class="skeleton" style="height: 76px; min-width: 92px"></div>
             <div class="skeleton" style="height: 76px; min-width: 92px"></div>
@@ -104,11 +111,13 @@
                 <div class="summary-row"><span class="k">اليوم</span><span class="v" id="sumDate">-</span></div>
                 <div class="summary-row"><span class="k">الميعاد</span><span class="v" id="sumTime">-</span></div>
                 <div class="summary-row"><span class="k">مدة الكشف</span><span class="v" id="sumSlot">-</span></div>
+                <div class="summary-row"><span class="k">قيمة الكشف</span><span class="v" id="sumFee">-</span></div>
                 <div class="summary-row"><span class="k">الدفع</span><span class="v">في العيادة</span></div>
                 <button class="btn block lg" id="confirmBtn" type="submit" style="margin-top: 16px">تأكيد الحجز</button>
-                <p style="font-size: 0.78rem; color: var(--muted); margin-top: 10px; text-align: center">
-                  لو مش هتقدر تحضر، تقدر تلغي الحجز من صفحة «حجوزاتي».
-                </p>
+                <div class="policy">
+                  <p>لو مش هتقدر تحضر، تقدر تلغي الحجز في أي وقت من صفحة «حجوزاتي».</p>
+                  <p id="noShowPolicy">ولو الحجز فضل محجوز لحد الساعة 10:00 م يوم الميعاد، بيتسجل «لم يحضر» تلقائيًا.</p>
+                </div>
               </aside>
             </div>
           </form>
@@ -133,11 +142,36 @@
             </div>
             <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap">
               <button class="btn soft" id="goMyBookings" type="button">حجوزاتي</button>
+              <button class="btn outline" id="addToCalendar" type="button">أضف للتقويم</button>
               <button class="btn outline" id="bookAnother" type="button">حجز ميعاد تاني</button>
             </div>
           </div>
         </div>
       </div>
+
+      <section class="card card-pad conditions" id="conditions">
+        <h2 class="section-title">الحالات والأعراض اللي العيادة بتتعامل معاها</h2>
+        <p class="section-hint">لو عندك واحد من الأعراض دي، يبقى العيادة متخصصة في حالتك.</p>
+        <div class="cond-grid">
+          <div class="cond-group">
+            <h3>معدة وأمعاء</h3>
+            <p>حرقان المعدة والحموضة · ألم أو انتفاخ بعد الأكل · غثيان وترجيع · إسهال أو إمساك مستمر · جرثومة المعدة · القولون العصبي · دم في البراز</p>
+          </div>
+          <div class="cond-group">
+            <h3>كبد وقنوات مرارية</h3>
+            <p>صفار في العين أو بول غامق · دهون على الكبد · التهاب الكبد B و C · ارتفاع إنزيمات الكبد · حصوات المرارة · ألم في يمين البطن</p>
+          </div>
+          <div class="cond-group">
+            <h3>مناظير</h3>
+            <p>منظار معدة علوي · منظار قولون · استخراج حصوات القنوات المرارية (ERCP) · متابعة قرحة المعدة والتهاب المريء</p>
+          </div>
+          <div class="cond-group">
+            <h3>باطنة عامة</h3>
+            <p>ضغط الدم · السكر وارتفاع الدهون · سخونية متكررة والتهابات · دوخة وإجهاد مستمر · التهابات الحلق والصدر</p>
+          </div>
+        </div>
+        <p class="cond-foot">مش متأكد إن حالتك ليها علاقة؟ اتصل بالعيادة قبل ما تحجز.</p>
+      </section>
     </section>
 
     <!-- ===== حجوزاتي ===== -->

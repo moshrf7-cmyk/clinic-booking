@@ -27,7 +27,8 @@ const state = {
   selectedDate: null,
   selectedTime: null,
   patient: null,
-  appointments: []
+  appointments: [],
+  lastAppointment: null
 };
 
 // ---------- الجلسة (بدل الكوكي اللي كان على السيرفر) ----------
@@ -143,6 +144,15 @@ function loadSettings() {
     const el = $(sel);
     if (el) el.textContent = value || '';
   };
+
+  // قيمة الكشف والدفع وسياسة الإلغاء
+  setText('#chipFee', 'الكشف ' + clinic.consultationFee + ' ' + clinic.currencyLabel);
+  setText('#chipPay', clinic.paymentNote);
+  setText('#sumFee', clinic.consultationFee + ' ' + clinic.currencyLabel);
+  setText(
+    '#noShowPolicy',
+    'ولو الحجز فضل محجوز لحد الساعة ' + settings.noShowCutoffLabel + ' يوم الميعاد، بيتسجل «لم يحضر» تلقائيًا.'
+  );
   setText('#clinicSpecialty', clinic.specialty);
   setText('#clinicCredentials', clinic.credentials);
   setText('#clinicAddress', clinic.address);
@@ -218,7 +228,7 @@ function renderDays() {
   }
 }
 
-async function selectDay(date) {
+async function selectDay(date, options = {}) {
   state.selectedDate = date;
   state.selectedTime = null;
   renderDays();
@@ -233,6 +243,7 @@ async function selectDay(date) {
   grid.innerHTML = '';
 
   const available = result.slots.filter((slot) => slot.available);
+  let firstFreeBtn = null;
   if (!available.length) {
     grid.innerHTML = '<div class="empty-state"><span class="emoji">⏰</span>مفيش مواعيد فاضية في اليوم ده، اختار يوم تاني</div>';
   } else {
@@ -242,13 +253,46 @@ async function selectDay(date) {
       btn.className = 'slot-btn';
       btn.textContent = slot.label || toLabel(slot.time);
       btn.disabled = !slot.available;
+      if (slot.available && !firstFreeBtn) firstFreeBtn = btn;
       btn.addEventListener('click', () => selectSlot({ time: slot.time, label: btn.textContent }));
       grid.appendChild(btn);
     });
   }
 
   setStep(2);
+
+  // أقرب ميعاد متاح: بنعلّم أول ميعاد فاضي عشان المريض يشوفه على طول
+  if (options.highlightFirst && firstFreeBtn) {
+    firstFreeBtn.classList.add('suggested');
+    firstFreeBtn.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+  }
 }
+
+/** أقرب يوم فيه ميعاد فاضي، وبينقل المريض على طول لخطوة الميعاد */
+function goNearestAvailable() {
+  const note = $('#nearestNote');
+  note.classList.add('hidden');
+
+  if (!state.days.length) {
+    note.textContent = 'لسه بنجيب المواعيد، استنى ثانية وجرب تاني.';
+    note.classList.remove('hidden');
+    return;
+  }
+
+  const day = state.days.find((d) => d.available > 0);
+  if (!day) {
+    note.textContent =
+      'مفيش ميعاد فاضي في الأيام الجاية كلها. اتصل بالعيادة على ' + clinic.phones[0] + ' ونحجزلك بالتليفون.';
+    note.classList.remove('hidden');
+    return;
+  }
+
+  selectDay(day.date, { highlightFirst: true })
+    .then(() => toast('أقرب ميعاد: ' + day.dayName + ' ' + dateLabel(day.date), 'ok'))
+    .catch((err) => toast(err.message, 'err'));
+}
+
+$('#nearestBtn').addEventListener('click', goNearestAvailable);
 
 function toLabel(time) {
   const [h, m] = time.split(':').map(Number);
@@ -331,6 +375,7 @@ $('#bookingForm').addEventListener('submit', async (event) => {
 });
 
 function showSuccess(appointment) {
+  state.lastAppointment = appointment;
   $('#doneCode').textContent = appointment.code;
   $('#doneCodeRow').textContent = appointment.code;
   $('#doneName').textContent = appointment.patient ? appointment.patient.name : '';
@@ -359,6 +404,157 @@ $('#backToSlots').addEventListener('click', () => {
 $('#newBookingBtn').addEventListener('click', () => {
   setStep(1);
   showView('book');
+});
+
+// ---------- إضافة الميعاد للتقويم (.ics من غير سيرفر) ----------
+
+const pad2 = (n) => String(n).padStart(2, '0');
+
+/** وقت العيادة المحلي ← لحظة UTC (عشان فروق التوقيت والصيفي تتحسب صح) */
+function clinicTimeToUtc(dateStr, timeStr, timezone) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const [hh, mm] = timeStr.split(':').map(Number);
+  const target = Date.UTC(y, m - 1, d, hh, mm);
+  let ts = target;
+  for (let i = 0; i < 3; i += 1) {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: timezone || clinic.timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23'
+    }).formatToParts(new Date(ts));
+    const get = (type) => Number(parts.find((p) => p.type === type).value);
+    const wall = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
+    const offset = wall - ts; // فرق التوقيت (UTC+2 شتا / UTC+3 صيف) في اللحظة دي
+    if (offset === 0) break;
+    ts = target - offset;
+  }
+  return ts;
+}
+
+function icsStamp(ms) {
+  const d = new Date(ms);
+  return (
+    d.getUTCFullYear() +
+    pad2(d.getUTCMonth() + 1) +
+    pad2(d.getUTCDate()) +
+    'T' +
+    pad2(d.getUTCHours()) +
+    pad2(d.getUTCMinutes()) +
+    pad2(d.getUTCSeconds()) +
+    'Z'
+  );
+}
+
+/** تقسيم السطر على 75 بايت حسب RFC 5545 (من غير ما نكسر حرف عربي) */
+function foldIcsLine(line) {
+  const encoder = new TextEncoder();
+  const chunks = [];
+  let current = '';
+  let bytes = 0;
+  let limit = 75;
+  for (const ch of line) {
+    const size = encoder.encode(ch).length;
+    if (bytes + size > limit) {
+      chunks.push(current);
+      current = '';
+      bytes = 0;
+      limit = 74; // سطر المتابعة بيبدأ بمسافة، والمسافة بتحسب
+    }
+    current += ch;
+    bytes += size;
+  }
+  chunks.push(current);
+  return chunks.join('\r\n ');
+}
+
+const icsText = (value) =>
+  String(value == null ? '' : value)
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
+    .replace(/\r?\n/g, '\\n');
+
+/** ملف التقويم: الموعد بتوقيت العيادة + اسم العيادة والعنوان والتليفون */
+function buildIcs(appointment) {
+  const start = clinicTimeToUtc(appointment.date, appointment.time, clinic.timezone);
+  const end = start + clinic.slotMinutes * 60000;
+  const description = [
+    clinic.doctorName,
+    'الموعد: ' + appointment.dayName + ' ' + appointment.dateLabel + ' - ' + appointment.timeLabel,
+    'رقم الحجز: ' + appointment.code,
+    'للاستفسار: ' + clinic.phones.join(' - ')
+  ].join('\n');
+
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//clinic-booking//patient appointment//AR',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    'UID:' + appointment.code + '-' + appointment.date.replace(/-/g, '') + '@clinic-booking',
+    'DTSTAMP:' + icsStamp(Date.now()),
+    'DTSTART:' + icsStamp(start),
+    'DTEND:' + icsStamp(end),
+    'SUMMARY:' + icsText('كشف في ' + clinic.clinicName),
+    'LOCATION:' + icsText(clinic.address),
+    'DESCRIPTION:' + icsText(description),
+    'STATUS:CONFIRMED',
+    'TRANSP:OPAQUE',
+    'BEGIN:VALARM',
+    'TRIGGER:-PT2H',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:' + icsText('تذكير: كشف في ' + clinic.clinicName),
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ];
+  return lines.map(foldIcsLine).join('\r\n') + '\r\n';
+}
+
+/**
+ * التحميل: آيفون بيفتح ملف التقويم على طول من data: URI،
+ * وأندرويد/الكمبيوتر بينزّلوا ملف .ics ويتفتح في التقويم.
+ */
+function saveIcs(ics, filename) {
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  if (isIOS) {
+    const link = document.createElement('a');
+    link.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    return 'ios';
+  }
+
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return 'download';
+}
+
+$('#addToCalendar').addEventListener('click', () => {
+  const appointment = state.lastAppointment;
+  if (!appointment) return;
+  const ics = buildIcs(appointment);
+  const filename = 'clinic-' + appointment.date + '-' + appointment.time.replace(':', '') + '.ics';
+  if (saveIcs(ics, filename) === 'download') {
+    toast('ملف التقويم نزل في التحميلات، افتحه وهيضيف الميعاد', 'ok');
+  }
 });
 
 // ---------- تسجيل دخول المريض ----------

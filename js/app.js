@@ -318,7 +318,16 @@ function selectSlot(slot) {
     $('#patientPhone').readOnly = true;
   }
 
-  setStep(3);
+  // نسيب نبضة الاختيار تبان لحظة قبل الانتقال (من غير تأخير لو الحركة مقللة)
+  const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (calm) {
+    setStep(3);
+  } else {
+    const picked = slot.time;
+    setTimeout(() => {
+      if (state.selectedTime === picked && !$('#step-slots').classList.contains('hidden')) setStep(3);
+    }, 300);
+  }
 }
 
 // ---------- تأكيد الحجز ----------
@@ -382,6 +391,9 @@ function showSuccess(appointment) {
   $('#doneDate').textContent = appointment.dayName + ' ' + appointment.dateLabel;
   $('#doneTime').textContent = appointment.timeLabel;
   setStep(4);
+  // نجيب شاشة النجاح قدام عين المريض عشان يشوف التأكيد
+  const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('#step-done').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
 }
 
 $('#bookAnother').addEventListener('click', () => {

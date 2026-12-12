@@ -443,3 +443,73 @@ main.container { flex: 1 0 auto; }
 @media (max-width: 620px) {
   .step-head .btn { width: 100%; margin-inline-start: 0; }
 }
+
+/* ===== حركة خفيفة ===== */
+@media (prefers-reduced-motion: no-preference) {
+  /* كل خطوة بتظهر بدخول ناعم (العنصر بيرجع من hidden فالحركة بتشتغل من الأول) */
+  #step-days:not(.hidden), #step-slots:not(.hidden), #step-form:not(.hidden), #step-done:not(.hidden),
+  #view-book:not(.hidden), #view-my:not(.hidden) {
+    animation: stepIn 0.38s cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
+  }
+  @keyframes stepIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  .step-pill { transition: background-color 0.3s, border-color 0.3s, color 0.3s, transform 0.3s; }
+  .step-pill.active { transform: scale(1.04); }
+  .step-pill .num { transition: background-color 0.3s, color 0.3s; }
+
+  /* الأيام والمواعيد بتنزل ورا بعض */
+  .day-chip, .slot-btn { --d: 0.02s; }
+  .day-chip { animation: itemIn 0.35s var(--d) ease-out backwards; }
+  .slot-btn { animation: itemIn 0.3s var(--d) ease-out backwards; }
+  .day-chip:nth-child(1), .slot-btn:nth-child(1) { --d: 0.02s; }
+  .day-chip:nth-child(2), .slot-btn:nth-child(2) { --d: 0.05s; }
+  .day-chip:nth-child(3), .slot-btn:nth-child(3) { --d: 0.08s; }
+  .day-chip:nth-child(4), .slot-btn:nth-child(4) { --d: 0.11s; }
+  .day-chip:nth-child(5), .slot-btn:nth-child(5) { --d: 0.14s; }
+  .day-chip:nth-child(6), .slot-btn:nth-child(6) { --d: 0.17s; }
+  .day-chip:nth-child(7), .slot-btn:nth-child(7) { --d: 0.2s; }
+  .day-chip:nth-child(n+8), .slot-btn:nth-child(n+8) { --d: 0.22s; }
+  @keyframes itemIn { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+  .day-chip, .slot-btn { transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.2s, transform 0.15s; }
+  .day-chip:hover:not(:disabled), .slot-btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .day-chip:active:not(:disabled), .slot-btn:active:not(:disabled), .btn:active:not(:disabled) { transform: scale(0.96); }
+
+  /* اختيار ميعاد: نبضة صغيرة وحلقة بتتوسع */
+  .slot-btn.selected { animation: itemIn 0.3s var(--d) ease-out backwards, slotPick 0.45s cubic-bezier(0.3, 1.4, 0.5, 1), slotRing 0.6s ease-out; }
+  @keyframes slotPick { 0% { transform: scale(0.92); } 55% { transform: scale(1.07); } 100% { transform: scale(1); } }
+  @keyframes slotRing { from { box-shadow: 0 0 0 0 rgba(14, 124, 114, 0.45); } to { box-shadow: 0 0 0 14px rgba(14, 124, 114, 0), 0 6px 16px rgba(14, 124, 114, 0.22); } }
+  .day-chip.selected { animation: itemIn 0.35s var(--d) ease-out backwards, slotPick 0.4s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .slot-btn.suggested:not(:disabled):not(.selected) { animation: itemIn 0.3s var(--d) ease-out backwards, suggestPulse 1.6s ease-in-out 0.4s 2; }
+  @keyframes suggestPulse { 50% { box-shadow: 0 0 0 6px rgba(14, 124, 114, 0.22); } }
+
+  /* ملخص الحجز بيظهر بعد اختيار الميعاد */
+  .summary { animation: stepIn 0.45s 0.08s cubic-bezier(0.22, 0.8, 0.3, 1) backwards; }
+
+  /* تم الحجز: علامة صح بتتكتب وحلقة بتفرد */
+  .success-icon { position: relative; animation: pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
+  .success-icon::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--green);
+    animation: successRing 0.9s 0.25s ease-out backwards; pointer-events: none;
+  }
+  @keyframes successRing { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.7); opacity: 0; } }
+  .success-icon path { stroke-dasharray: 24; stroke-dashoffset: 0; animation: drawCheck 0.5s 0.2s ease-out backwards; }
+  @keyframes drawCheck { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+  .success-box h2 { animation: itemIn 0.4s 0.3s ease-out backwards; }
+  .success-box p { animation: itemIn 0.4s 0.38s ease-out backwards; }
+  .booking-code { animation: itemIn 0.45s 0.46s ease-out backwards; }
+  .ticket { animation: itemIn 0.45s 0.56s ease-out backwards; }
+  .ticket-row { animation: itemIn 0.35s ease-out backwards; }
+  .ticket-row:nth-child(1) { animation-delay: 0.62s; }
+  .ticket-row:nth-child(2) { animation-delay: 0.7s; }
+  .ticket-row:nth-child(3) { animation-delay: 0.78s; }
+  .ticket-row:nth-child(4) { animation-delay: 0.86s; }
+}
+
+/* لو الجهاز مظبوط على تقليل الحركة: نوقف كل الحركات */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+}

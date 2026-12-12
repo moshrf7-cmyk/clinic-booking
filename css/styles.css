@@ -380,10 +380,12 @@ main.container { flex: 1 0 auto; }
   .hero { padding: 24px 20px; margin-top: 14px; }
   .hero h1 { font-size: 1.45rem; }
   .booking-card { padding: 18px 16px; }
-  .header-inner { height: 58px; gap: 6px; }
+  .header-inner { min-height: 58px; height: auto; gap: 6px; padding-block: 5px; }
   .brand-sub { display: none; }
   .brand-mark { width: 36px; height: 36px; border-radius: 10px; }
-  .brand-name { font-size: 0.95rem; max-width: 110px; }
+  .site-header .brand-name {
+    font-size: 0.95rem; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25;
+  }
   .nav-btn { padding: 6px 9px; font-size: 0.83rem; white-space: nowrap; }
   .nav-btn.ghost { display: none; }
   .step-pill { padding: 5px 8px; font-size: 0.8rem; gap: 5px; }
